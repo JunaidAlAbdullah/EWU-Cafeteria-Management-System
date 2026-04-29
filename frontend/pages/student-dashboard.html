@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - EWU Cafeteria</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <nav class="navbar compact-navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">
+                <div class="navbar-brand-icon">🍽</div>
+                <span>EWU Cafeteria</span>
+            </a>
+            <button class="navbar-toggle" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="navbar-nav" id="navbarNav">
+                <li>
+                    <button class="compact-nav-btn is-active" onclick="switchView('menu'); setActiveNav(this)">
+                        <i data-lucide="utensils-crossed"></i>
+                        <span class="nav-label">Menu</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="compact-nav-btn" onclick="switchView('cart'); setActiveNav(this)">
+                        <i data-lucide="shopping-cart"></i>
+                        <span class="nav-label">Cart</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="compact-nav-btn" onclick="switchView('orders'); setActiveNav(this)">
+                        <i data-lucide="clipboard-list"></i>
+                        <span class="nav-label">Orders</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="compact-icon-btn compact-tooltip" data-tip="Notifications"
+                        onclick="switchView('notifications')">
+                        <i data-lucide="bell"></i>
+                        <span id="notification-badge" class="badge hidden">0</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="compact-icon-btn compact-tooltip" data-tip="Complaints"
+                        onclick="openComplaintsModal()">
+                        <i data-lucide="alert-circle"></i>
+                    </button>
+                </li>
+                <li>
+                    <button class="compact-icon-btn compact-tooltip" data-tip="Quick Help" onclick="showQuickHelp()">
+                        <i data-lucide="circle-help"></i>
+                    </button>
+                </li>
+                <li>
+                    <div class="navbar-user">
+                        <span id="user-name" class="text-secondary">Student</span>
+                        <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+                    </div>
+                </li>
+            </ul>
+        </div>
+        <div class="navbar-menu" id="mobileMenu">
+            <button class="compact-nav-btn w-full mb-1" onclick="switchView('menu'); closeMobileMenu()">
+                <i data-lucide="utensils-crossed"></i>
+                <span class="nav-label">Menu</span>
+            </button>
+            <button class="compact-nav-btn w-full mb-1" onclick="switchView('cart'); closeMobileMenu()">
+                <i data-lucide="shopping-cart"></i>
+                <span class="nav-label">Cart</span>
+            </button>
+            <button class="compact-nav-btn w-full mb-1" onclick="switchView('orders'); closeMobileMenu()">
+                <i data-lucide="clipboard-list"></i>
+                <span class="nav-label">My Orders</span>
+            </button>
+            <button class="compact-nav-btn w-full mb-1" onclick="switchView('notifications'); closeMobileMenu()">
+                <i data-lucide="bell"></i>
+                <span class="nav-label">Notifications</span>
+            </button>
+            <button class="compact-nav-btn w-full" onclick="openComplaintsModal(); closeMobileMenu()">
+                <i data-lucide="alert-circle"></i>
+                <span class="nav-label">Complaints</span>
+            </button>
+            <div style="padding: 1rem; border-top: 1px solid var(--border); margin-top: 0.5rem;">
+                <span id="user-name-mobile" class="text-secondary"
+                    style="display: block; margin-bottom: 0.5rem;">Student</span>
+                <button class="btn btn-danger btn-sm btn-block" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="alert-container"></div>
+
+    <div class="container" style="padding: 1rem 1rem;">
+        <div id="menu-view" class="view">
+            <div class="section-header">
+                <h2 class="section-title">Browse Menu</h2>
+                <div class="search-wrapper">
+                    <input type="text" id="search-input" class="form-control" placeholder="Search food...">
+                </div>
+            </div>
+
+            <div id="categories" class="flex gap-1" style="margin-bottom: 1.5rem; flex-wrap: wrap;">
+                <button class="btn btn-secondary btn-sm" onclick="filterByCategory(null)">All</button>
+            </div>
+
+            <div id="foods" class="row row-4"></div>
+        </div>
+
+        <div id="cart-view" class="view hidden">
+            <h2 class="section-title">Shopping Cart</h2>
+            <div class="row row-2">
+                <div>
+                    <div id="cart-items"></div>
+                </div>
+                <div>
+                    <div class="card" style="position: sticky; top: 100px;">
+                        <div class="card-header">
+                            <h3 class="card-title">Order Summary</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="flex flex-between mb-2">
+                                <span class="text-secondary">Subtotal:</span>
+                                <span id="cart-subtotal">৳0</span>
+                            </div>
+                            <div class="flex flex-between mb-2 pb-2"
+                                style="border-bottom: 1px solid var(--border-light);">
+                                <span class="text-secondary">Delivery:</span>
+                                <span>Free</span>
+                            </div>
+                            <div class="flex flex-between mb-3" style="font-size: 1.25rem; font-weight: 700;">
+                                <span>Total:</span>
+                                <span id="cart-total" class="text-primary">৳0</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Payment Method</label>
+                                <select id="payment-select" class="form-control" required>
+                                    <option value="Cash">Cash</option>
+                                    <option value="Card">Card</option>
+                                    <option value="Mobile Banking">Mobile Banking</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Special Instructions (Optional)</label>
+                                <textarea id="instructions" class="form-control"
+                                    placeholder="e.g., Extra spicy, no onions..."></textarea>
+                            </div>
+
+                            <button class="btn btn-primary btn-block" onclick="checkout()">Place Order</button>
+                            <button class="btn btn-outline btn-block" style="margin-top: 0.5rem;"
+                                onclick="clearCart()">Clear Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="orders-view" class="view hidden">
+            <h2 class="section-title">My Orders</h2>
+            <div id="orders-list"></div>
+        </div>
+
+        <div id="notifications-view" class="view hidden">
+            <h2 class="section-title">Notifications</h2>
+            <div id="notifications-list"></div>
+        </div>
+    </div>
+
+    <div id="foodModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title"></h2>
+                <button class="modal-close" onclick="closeModal('foodModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img id="modal-image" src="" alt=""
+                    style="width: 100%; border-radius: var(--radius); margin-bottom: 1.5rem; height: 200px; object-fit: cover; background: var(--bg-tertiary);">
+                <div class="flex flex-between mb-2">
+                    <span id="modal-category" class="badge-status badge-pending"></span>
+                    <span id="modal-price" style="font-size: 1.5rem; font-weight: 700;"></span>
+                </div>
+                <div id="modal-stock" class="mb-2" style="font-size: 0.9rem; font-weight: 500;"></div>
+                <p id="modal-description" class="mb-3"></p>
+                <div id="modal-ratings" class="mb-3"></div>
+                <div class="form-group">
+                    <label class="form-label">Quantity</label>
+                    <div class="flex gap-1">
+                        <button class="btn btn-secondary" onclick="decreaseQuantity()">−</button>
+                        <input type="number" id="modal-quantity" class="form-control" value="1" min="1"
+                            style="text-align: center;">
+                        <button class="btn btn-secondary" onclick="increaseQuantity()">+</button>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="addToCartFromModal()">Add to Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="quickHelpModal" class="modal">
+        <div class="modal-content compact-surface">
+            <div class="modal-header">
+                <h2>Quick Info</h2>
+                <button class="modal-close" onclick="closeModal('quickHelpModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1">Primary view remains focused on ordering flow.</p>
+                <p class="mb-2">Use icon actions in the navbar and cards for additional context.</p>
+                <button class="btn btn-primary btn-sm" onclick="closeModal('quickHelpModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="complaintsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>My Complaints</h2>
+                <button class="modal-close" onclick="closeModal('complaintsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <button class="btn btn-primary mb-2" onclick="openFileComplaintModal()">File New Complaint</button>
+                <div id="complaints-list" class="mt-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="fileComplaintModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>File a Complaint</h2>
+                <button class="modal-close" onclick="closeModal('fileComplaintModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Complaint Type</label>
+                    <select id="complaint-type" class="form-control" required>
+                        <option value="">Select complaint type</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Subject</label>
+                    <input type="text" id="complaint-subject" class="form-control" placeholder="Brief subject" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea id="complaint-description" class="form-control"
+                        placeholder="Detailed description of the issue" required rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Related Order (Optional)</label>
+                    <select id="complaint-order" class="form-control">
+                        <option value="">Select an order</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="submitComplaint()">Submit Complaint</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/student-dashboard.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('active');
+            document.querySelector('.navbar-toggle').classList.toggle('active');
+        }
+
+        function closeMobileMenu() {
+            document.getElementById('mobileMenu').classList.remove('active');
+            document.querySelector('.navbar-toggle').classList.remove('active');
+        }
+
+        function setActiveNav(buttonElement) {
+            document.querySelectorAll('.compact-nav-btn').forEach(btn => btn.classList.remove('is-active'));
+            buttonElement.classList.add('is-active');
+        }
+
+        function showQuickHelp() {
+            document.getElementById('quickHelpModal').classList.add('active');
+        }
+
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+</body>
+
+</html>

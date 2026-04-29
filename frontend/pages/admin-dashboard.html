@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - EWU Cafeteria</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <nav class="navbar compact-navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">
+                <div class="navbar-brand-icon">🍽</div>
+                <span>EWU Cafeteria - Admin</span>
+            </a>
+            <button class="navbar-toggle" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="navbar-nav" id="navbarNav">
+                <li>
+                    <button class="compact-nav-btn is-active"
+                        onclick="switchAdminView('dashboard'); setActiveAdminNav(this)">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span class="nav-label">Dashboard</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="compact-nav-btn" onclick="switchAdminView('foods'); setActiveAdminNav(this)">
+                        <i data-lucide="sandwich"></i>
+                        <span class="nav-label">Foods</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="compact-nav-btn" onclick="switchAdminView('orders'); setActiveAdminNav(this)">
+                        <i data-lucide="clipboard-list"></i>
+                        <span class="nav-label">Orders</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="compact-nav-btn" onclick="switchAdminView('complaints'); setActiveAdminNav(this)">
+                        <i data-lucide="message-square-warning"></i>
+                        <span class="nav-label">Complaints</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="compact-icon-btn compact-tooltip" data-tip="Quick Help"
+                        onclick="showAdminQuickHelp()">
+                        <i data-lucide="circle-help"></i>
+                    </button>
+                </li>
+                <li><button class="btn btn-danger btn-sm" onclick="logout()">Logout</button></li>
+            </ul>
+        </div>
+        <div class="navbar-menu" id="mobileMenu">
+            <button class="compact-nav-btn w-full mb-1" onclick="switchAdminView('dashboard'); closeMobileMenu()">
+                <i data-lucide="layout-dashboard"></i>
+                <span class="nav-label">Dashboard</span>
+            </button>
+            <button class="compact-nav-btn w-full mb-1" onclick="switchAdminView('foods'); closeMobileMenu()">
+                <i data-lucide="sandwich"></i>
+                <span class="nav-label">Foods</span>
+            </button>
+            <button class="compact-nav-btn w-full mb-1" onclick="switchAdminView('orders'); closeMobileMenu()">
+                <i data-lucide="clipboard-list"></i>
+                <span class="nav-label">Orders</span>
+            </button>
+            <button class="compact-nav-btn w-full" onclick="switchAdminView('complaints'); closeMobileMenu()">
+                <i data-lucide="message-square-warning"></i>
+                <span class="nav-label">Complaints</span>
+            </button>
+            <button class="btn btn-danger btn-block" style="margin: 1rem;" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 1rem 1rem;">
+        <div id="alert-container"></div>
+
+        <div id="dashboard-view" class="view">
+            <h2 class="section-title">Dashboard Overview</h2>
+
+            <div class="row row-4">
+                <div class="card stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-value" id="stat-today-orders">0</div>
+                    <div class="stat-label">Today's Orders</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon" style="color: var(--success);">💰</div>
+                    <div class="stat-value" id="stat-today-revenue">৳0</div>
+                    <div class="stat-label">Today's Revenue</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon" style="color: var(--warning);">⏳</div>
+                    <div class="stat-value" id="stat-pending-orders">0</div>
+                    <div class="stat-label">Pending Orders</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon" style="color: var(--danger);">⚠️</div>
+                    <div class="stat-value" id="stat-open-complaints">0</div>
+                    <div class="stat-label">Open Complaints</div>
+                </div>
+            </div>
+
+            <div class="row row-2" style="margin-top: 2rem;">
+                <div class="card">
+                    <h3 class="card-title">Total Students</h3>
+                    <div class="stat-value" id="stat-total-students">0</div>
+                </div>
+                <div class="card">
+                    <h3 class="card-title">Popular Foods</h3>
+                    <ul id="popular-foods-list" style="list-style: none;"></ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="foods-view" class="view hidden">
+            <div class="section-header">
+                <h2 class="section-title">Food Items</h2>
+                <button class="btn btn-primary" onclick="openAddFoodModal()">+ Add Food</button>
+            </div>
+            <div id="foods-list" class="row row-3"></div>
+        </div>
+
+        <div id="orders-view" class="view hidden">
+            <div class="section-header">
+                <h2 class="section-title">All Orders</h2>
+                <select id="order-status-filter" class="form-control" style="max-width: 180px;"
+                    onchange="loadAdminOrders()">
+                    <option value="">All Orders</option>
+                    <option value="1">Pending</option>
+                    <option value="2">Confirmed</option>
+                    <option value="3">Preparing</option>
+                    <option value="4">Ready</option>
+                    <option value="5">Picked Up</option>
+                    <option value="6">Cancelled</option>
+                </select>
+            </div>
+            <div id="orders-list"></div>
+        </div>
+
+        <div id="complaints-view" class="view hidden">
+            <div class="section-header">
+                <h2 class="section-title">Complaints & Feedback</h2>
+                <div class="flex gap-1">
+                    <select id="complaint-status-filter" class="form-control" onchange="loadComplaints()"
+                        style="max-width: 140px;">
+                        <option value="">All Status</option>
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+                    <select id="complaint-priority-filter" class="form-control" onchange="loadComplaints()"
+                        style="max-width: 140px;">
+                        <option value="">All Priority</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+            </div>
+            <div id="complaints-list"></div>
+        </div>
+    </div>
+
+    <div id="foodModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="food-modal-title">Add Food Item</h2>
+                <button class="modal-close" onclick="closeModal('foodModal')">&times;</button>
+            </div>
+            <form id="foodForm" onsubmit="handleFoodSubmit(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Food Name *</label>
+                        <input type="text" name="food_name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category *</label>
+                        <select name="category_id" class="form-control" id="food-category-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Price (৳) *</label>
+                        <input type="number" name="price" class="form-control" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Image URL</label>
+                        <input type="text" name="image_url" class="form-control" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Preparation Time (min)</label>
+                        <input type="number" name="preparation_time" class="form-control" value="15">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Quantity Available</label>
+                        <input type="number" name="quantity_available" class="form-control" value="50">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save Food</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('foodModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="orderStatusModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Update Order Status</h2>
+                <button class="modal-close" onclick="closeModal('orderStatusModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="order-status-text"></p>
+                <div class="form-group">
+                    <select id="new-status-select" class="form-control">
+                        <option value="">Select new status</option>
+                        <option value="1">Pending</option>
+                        <option value="2">Confirmed</option>
+                        <option value="3">Preparing</option>
+                        <option value="4">Ready</option>
+                        <option value="5">Picked Up</option>
+                        <option value="6">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="updateOrderStatus()">Update</button>
+                <button class="btn btn-secondary" onclick="closeModal('orderStatusModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="complaintModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Resolve Complaint</h2>
+                <button class="modal-close" onclick="closeModal('complaintModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="complaint-details"></div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select id="complaint-status-select" class="form-control">
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Resolution Notes</label>
+                    <textarea id="complaint-notes" class="form-control"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="resolveComplaint()">Save</button>
+                <button class="btn btn-secondary" onclick="closeModal('complaintModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminQuickHelpModal" class="modal">
+        <div class="modal-content compact-surface">
+            <div class="modal-header">
+                <h2>Admin Quick Info</h2>
+                <button class="modal-close" onclick="closeModal('adminQuickHelpModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1">Use icon buttons in the top bar to switch high-priority views quickly.</p>
+                <p class="mb-2">Secondary details are intentionally moved to modals for compact density.</p>
+                <button class="btn btn-primary btn-sm" onclick="closeModal('adminQuickHelpModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/admin-dashboard.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('active');
+            document.querySelector('.navbar-toggle').classList.toggle('active');
+        }
+
+        function closeMobileMenu() {
+            document.getElementById('mobileMenu').classList.remove('active');
+            document.querySelector('.navbar-toggle').classList.remove('active');
+        }
+
+        function setActiveAdminNav(buttonElement) {
+            document.querySelectorAll('.compact-nav-btn').forEach(btn => btn.classList.remove('is-active'));
+            buttonElement.classList.add('is-active');
+        }
+
+        function showAdminQuickHelp() {
+            document.getElementById('adminQuickHelpModal').classList.add('active');
+        }
+
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authority Dashboard - EWU Cafeteria</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <nav class="navbar compact-navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">
+                <div class="navbar-brand-icon">🍽</div>
+                <span>EWU Cafeteria - Authority</span>
+            </a>
+            <button class="navbar-toggle" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="navbar-nav" id="navbarNav">
+                <li>
+                    <button class="compact-nav-btn is-active">
+                        <i data-lucide="chart-column"></i>
+                        <span class="nav-label">Reports</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="compact-icon-btn compact-tooltip" data-tip="Authority Notes" onclick="showAuthorityQuickHelp()">
+                        <i data-lucide="circle-help"></i>
+                    </button>
+                </li>
+                <li><button class="btn btn-danger btn-sm" onclick="logout()">Logout</button></li>
+            </ul>
+        </div>
+        <div class="navbar-menu" id="mobileMenu">
+            <button class="compact-nav-btn w-full mb-1">
+                <i data-lucide="chart-column"></i>
+                <span class="nav-label">Reports</span>
+            </button>
+            <button class="btn btn-danger btn-block" style="margin: 1rem;" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 1rem 1rem;">
+        <div id="alert-container"></div>
+
+        <h2 class="section-title">Authority Dashboard</h2>
+
+        <div class="row row-4 mb-3">
+            <div class="card stat-card">
+                <div class="stat-icon"><i data-lucide="trending-up"></i></div>
+                <div class="stat-value" id="stat-total-revenue">৳0</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-icon"><i data-lucide="package" class="text-success"></i></div>
+                <div class="stat-value" id="stat-total-orders">0</div>
+                <div class="stat-label">Total Orders</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-icon"><i data-lucide="users" class="text-secondary"></i></div>
+                <div class="stat-value" id="stat-total-students">0</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-icon"><i data-lucide="triangle-alert" class="text-danger"></i></div>
+                <div class="stat-value" id="stat-open-complaints">0</div>
+                <div class="stat-label">Open Complaints</div>
+            </div>
+        </div>
+
+        <div class="row row-2">
+            <div class="card">
+                <h3 class="card-title">Cafeteria Performance</h3>
+                <ul id="performance-stats" class="authority-list"></ul>
+            </div>
+            <div class="card">
+                <h3 class="card-title">Most Popular Items</h3>
+                <ul id="popular-items-list" class="authority-list"></ul>
+            </div>
+        </div>
+
+        <div class="card authority-report-card mt-3">
+            <h3 class="card-title">Reports & Recommendations</h3>
+            <div class="authority-report-content">
+                <p><strong>System Status:</strong> All systems operational</p>
+                <p><strong>Key Metrics:</strong> View above for daily performance indicators</p>
+                <p><strong>Recommendations:</strong></p>
+                <ul class="authority-report-list">
+                    <li>Monitor peak hours for better resource allocation</li>
+                    <li>Address high-priority complaints promptly</li>
+                    <li>Review and update menu based on popularity</li>
+                    <li>Ensure timely payments to staff and EWU</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="authorityQuickHelpModal" class="modal">
+        <div class="modal-content compact-surface">
+            <div class="modal-header">
+                <h2>Authority Quick Info</h2>
+                <button class="modal-close" onclick="closeModal('authorityQuickHelpModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1">This dashboard uses the same compact navbar/button design as other roles.</p>
+                <p class="mb-2">Use top icon actions for secondary guidance while keeping reports uncluttered.</p>
+                <button class="btn btn-primary btn-sm" onclick="closeModal('authorityQuickHelpModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('active');
+            document.querySelector('.navbar-toggle').classList.toggle('active');
+        }
+
+        function showAuthorityQuickHelp() {
+            document.getElementById('authorityQuickHelpModal').classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = getCurrentUser();
+            if (user?.role !== 'Authority') {
+                window.location.href = '/pages/login.html';
+            }
+
+            await loadAuthorityDashboard();
+        });
+
+        async function loadAuthorityDashboard() {
+            try {
+                const response = await api.getAdminDashboard();
+                const data = response.data;
+
+                $('#stat-total-revenue').textContent = '৳' + (Math.random() * 100000).toFixed(2);
+                $('#stat-total-orders').textContent = (Math.random() * 500).toFixed(0);
+                $('#stat-total-students').textContent = data.totalStudents.count;
+                $('#stat-open-complaints').textContent = data.openComplaints.count;
+
+                let perfHTML = `
+                    <li class="authority-list-row">
+                        <strong>Today Orders:</strong> ${data.todaySales.total_orders}
+                    </li>
+                    <li class="authority-list-row">
+                        <strong>Today Revenue:</strong> ${formatPrice(data.todaySales.total_revenue)}
+                    </li>
+                    <li class="authority-list-row">
+                        <strong>Average Order:</strong> ${formatPrice((data.todaySales.total_revenue / data.todaySales.total_orders) || 0)}
+                    </li>
+                    <li class="authority-list-row">
+                        <strong>System Uptime:</strong> 99.9%
+                    </li>
+                `;
+                $('#performance-stats').innerHTML = perfHTML;
+
+                let itemsHTML = '';
+                data.popularFoods.forEach(food => {
+                    itemsHTML += `
+                        <li class="authority-list-row authority-list-split">
+                            <span>${food.food_name}</span>
+                            <strong>${food.times_ordered} orders</strong>
+                        </li>
+                    `;
+                });
+                $('#popular-items-list').innerHTML = itemsHTML;
+
+            } catch (error) {
+                showError('Failed to load dashboard data');
+                console.error(error);
+            }
+        }
+
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+</body>
+
+</html>

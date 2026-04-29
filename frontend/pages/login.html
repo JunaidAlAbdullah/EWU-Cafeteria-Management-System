@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - EWU Cafeteria</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-icon">🍽</div>
+                <h1 class="auth-title">EWU Cafeteria</h1>
+                <p class="auth-subtitle">Pre-Order Your Meals</p>
+            </div>
+
+            <div id="alert-container"></div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab-btn active" onclick="switchTab('login')">Login</button>
+                <button class="auth-tab-btn" onclick="switchTab('register')">Register</button>
+            </div>
+
+            <div id="login" class="auth-tab-content active">
+                <form id="loginForm" class="compact-form" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control" name="email" placeholder="your@email.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="compact-input-wrap">
+                            <input type="password" class="form-control" id="loginPassword" name="password" placeholder="Enter your password" required>
+                            <button type="button" class="compact-icon-btn password-toggle" onclick="togglePassword('loginPassword', this)">
+                                <i data-lucide="eye" class="eye-icon"></i>
+                                <i data-lucide="eye-off" class="eye-off-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Login</button>
+                </form>
+
+                <p class="auth-footer">
+                    Don't have an account? <a onclick="switchTab('register')">Register here</a>
+                </p>
+            </div>
+
+            <div id="register" class="auth-tab-content">
+                <form id="registerForm" class="compact-form" onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" name="student_name" placeholder="Your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Student Number</label>
+                        <input type="text" class="form-control" name="student_number" placeholder="EWU-2024-001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <input type="text" class="form-control" name="department" placeholder="e.g., Computer Science">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control" name="email" placeholder="your@email.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" name="phone" placeholder="+880 1234 567890">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="compact-input-wrap">
+                            <input type="password" class="form-control" id="registerPassword" name="password" placeholder="Min. 6 characters" required>
+                            <button type="button" class="compact-icon-btn password-toggle" onclick="togglePassword('registerPassword', this)">
+                                <i data-lucide="eye" class="eye-icon"></i>
+                                <i data-lucide="eye-off" class="eye-off-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" class="form-control" id="confirmPassword" placeholder="Re-enter password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                </form>
+
+                <p class="auth-footer">
+                    Already have an account? <a onclick="switchTab('login')">Login here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        function togglePassword(inputId, button) {
+            const input = document.getElementById(inputId);
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            button.classList.toggle('is-visible', isPassword);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.auth-tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const form = document.getElementById('loginForm');
+            const email = form.querySelector('input[name="email"]').value.trim();
+            const password = form.querySelector('input[name="password"]').value;
+
+            if (!email || !password) {
+                showError('Please enter email and password');
+                return;
+            }
+
+            try {
+                const response = await api.login(email, password);
+                console.log('[LOGIN] Response:', response);
+                
+                if (!response.user) {
+                    throw new Error('No user data in response');
+                }
+
+                // Store token and user
+                localStorage.setItem('token', response.token);
+                localStorage.setItem('user', JSON.stringify(response.user));
+                console.log('[LOGIN] Token stored:', response.token?.substring(0, 20) + '...');
+                console.log('[LOGIN] User:', response.user);
+
+                const role = response.user.role;
+                console.log('[LOGIN] User role:', role);
+                
+                if (role === 'Admin') {
+                    window.location.href = '/pages/admin-dashboard.html';
+                } else if (role === 'Staff') {
+                    window.location.href = '/pages/staff-dashboard.html';
+                } else if (role === 'Authority') {
+                    window.location.href = '/pages/authority-dashboard.html';
+                } else {
+                    window.location.href = '/pages/student-dashboard.html';
+                }
+            } catch (error) {
+                console.error('[LOGIN] Error:', error);
+                showError(error.message || 'Login failed. Please try again.');
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+
+            const form = document.getElementById('registerForm');
+            const student_name = form.querySelector('input[name="student_name"]').value.trim();
+            const student_number = form.querySelector('input[name="student_number"]').value.trim();
+            const department = form.querySelector('input[name="department"]').value.trim();
+            const email = form.querySelector('input[name="email"]').value.trim();
+            const phone = form.querySelector('input[name="phone"]').value.trim();
+            const password = form.querySelector('input[name="password"]').value;
+            const confirmPassword = form.querySelector('#confirmPassword').value;
+
+            if (!email || !student_name || !student_number || !password) {
+                showError('Please fill in all required fields');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showError('Passwords do not match');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('Password must be at least 6 characters');
+                return;
+            }
+
+            try {
+                const response = await api.register(email, password, phone, student_name, student_number, department);
+                setCurrentUser(response.user);
+                showSuccess('Registration successful! Redirecting...');
+                setTimeout(() => {
+                    window.location.href = '/pages/student-dashboard.html';
+                }, 1500);
+            } catch (error) {
+                showError(error.message || 'Registration failed. Please try again.');
+            }
+        }
+
+        if (isAuthenticated()) {
+            window.location.href = '/pages/student-dashboard.html';
+        }
+
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+</body>
+
+</html>

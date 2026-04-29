@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EWU Cafeteria - Pre-Order System</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">
+                <div class="navbar-brand-icon">🍽</div>
+                <span>EWU Cafeteria</span>
+            </a>
+            <button class="navbar-toggle" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="navbar-nav" id="navbarNav">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="/pages/login.html" class="btn btn-primary btn-sm">Login</a></li>
+            </ul>
+        </div>
+        <div class="navbar-menu" id="mobileMenu">
+            <a href="#features" onclick="closeMobileMenu()">Features</a>
+            <a href="#how-it-works" onclick="closeMobileMenu()">How It Works</a>
+            <a href="#about" onclick="closeMobileMenu()">About</a>
+            <a href="/pages/login.html" class="btn btn-primary btn-block" style="margin-top: 0.5rem;">Login</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Order Your Meal Ahead</h1>
+            <p>Skip the queue! Pre-order your favorite food from EWU Cafeteria and pick it up whenever you want.</p>
+            <div class="mt-4 flex-center" style="gap: 1rem; flex-wrap: wrap;">
+                <a href="/pages/login.html" class="btn btn-primary btn-lg">Get Started</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="container" style="margin-top: 3rem; margin-bottom: 3rem;">
+        <section id="features" class="section">
+            <h2 class="section-title">Why Use EWU Cafeteria?</h2>
+            <div class="features-grid">
+                <div class="card feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Save Time</h3>
+                    <p>Skip the long queue. Order ahead and pick up at your preferred time slot.</p>
+                </div>
+                <div class="card feature-card">
+                    <div class="feature-icon">🍽</div>
+                    <h3>Wide Menu</h3>
+                    <p>Choose from a variety of delicious breakfast, lunch, dinner, and snacks.</p>
+                </div>
+                <div class="card feature-card">
+                    <div class="feature-icon">💳</div>
+                    <h3>Easy Payments</h3>
+                    <p>Multiple payment options - Cash, Card, or Mobile Banking for your convenience.</p>
+                </div>
+                <div class="card feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>Track Orders</h3>
+                    <p>Real-time order status updates so you know exactly when your food is ready.</p>
+                </div>
+                <div class="card feature-card">
+                    <div class="feature-icon">⭐</div>
+                    <h3>Rate & Review</h3>
+                    <p>Share your experience and help us improve our menu and service.</p>
+                </div>
+                <div class="card feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Secure & Safe</h3>
+                    <p>Your data is protected with industry-standard security measures.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="section">
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps-grid">
+                <div class="card step-card">
+                    <div class="step-number">1</div>
+                    <h4>Register</h4>
+                    <p>Create your account with your email and EWU student number.</p>
+                </div>
+                <div class="card step-card">
+                    <div class="step-number">2</div>
+                    <h4>Browse Menu</h4>
+                    <p>Explore our delicious menu and see food descriptions and ratings.</p>
+                </div>
+                <div class="card step-card">
+                    <div class="step-number">3</div>
+                    <h4>Order & Pay</h4>
+                    <p>Add items to cart, select pickup time, and make payment.</p>
+                </div>
+                <div class="card step-card">
+                    <div class="step-number">4</div>
+                    <h4>Pick Up</h4>
+                    <p>Get notified when your food is ready and pick it up at the counter.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title">Popular Items</h2>
+            <div id="popular-foods" class="row row-4"></div>
+        </section>
+
+        <section id="about" class="section">
+            <h2 class="section-title">About Us</h2>
+            <div class="row row-2">
+                <div>
+                    <p>EWU Cafeteria Pre-Order System is designed to make campus dining more convenient and efficient. We use the latest technology to ensure fast, reliable service for all EWU students, staff, and faculty.</p>
+                    <p>Our mission is to provide quality food at affordable prices while saving your time and effort. With our system, you can order your favorite meals in advance and pick them up at your convenience.</p>
+                </div>
+                <div class="card">
+                    <h3 class="card-title">Contact Us</h3>
+                    <p><strong>Location:</strong> EWU Main Campus Cafeteria</p>
+                    <p><strong>Email:</strong> support@ewu.edu</p>
+                    <p><strong>Phone:</strong> +880 2 1234 5678</p>
+                    <p><strong>Hours:</strong> 8:00 AM - 6:00 PM</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 EWU Cafeteria Pre-Order System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/landing.js"></script>
+    <script>
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('active');
+            document.querySelector('.navbar-toggle').classList.toggle('active');
+        }
+        
+        function closeMobileMenu() {
+            document.getElementById('mobileMenu').classList.remove('active');
+            document.querySelector('.navbar-toggle').classList.remove('active');
+        }
+    </script>
+</body>
+
+</html>

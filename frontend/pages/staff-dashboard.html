@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard - EWU Cafeteria</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <nav class="navbar compact-navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">
+                <div class="navbar-brand-icon">🍽</div>
+                <span>EWU Cafeteria - Kitchen</span>
+            </a>
+            <button class="navbar-toggle" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="navbar-nav" id="navbarNav">
+                <li>
+                    <button class="compact-nav-btn is-active" onclick="switchStaffView('dashboard'); setActiveStaffNav(this)">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span class="nav-label">Dashboard</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="compact-nav-btn" onclick="switchStaffView('orders'); setActiveStaffNav(this)">
+                        <i data-lucide="clipboard-list"></i>
+                        <span class="nav-label">Orders</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="compact-icon-btn compact-tooltip" data-tip="Kitchen Notes" onclick="showStaffQuickHelp()">
+                        <i data-lucide="chef-hat"></i>
+                    </button>
+                </li>
+                <li><button class="btn btn-danger btn-sm" onclick="logout()">Logout</button></li>
+            </ul>
+        </div>
+        <div class="navbar-menu" id="mobileMenu">
+            <button class="compact-nav-btn w-full mb-1" onclick="switchStaffView('dashboard'); closeMobileMenu()">
+                <i data-lucide="layout-dashboard"></i>
+                <span class="nav-label">Dashboard</span>
+            </button>
+            <button class="compact-nav-btn w-full" onclick="switchStaffView('orders'); closeMobileMenu()">
+                <i data-lucide="clipboard-list"></i>
+                <span class="nav-label">Orders</span>
+            </button>
+            <button class="btn btn-danger btn-block" style="margin: 1rem;" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 1rem 1rem;">
+        <div id="alert-container"></div>
+
+        <div id="dashboard-view" class="view">
+            <h2 class="section-title">Kitchen Dashboard</h2>
+
+            <div class="row row-4">
+                <div class="card stat-card">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-value" id="stat-preparing">0</div>
+                    <div class="stat-label">Preparing</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon" style="color: var(--success);">✅</div>
+                    <div class="stat-value" id="stat-ready">0</div>
+                    <div class="stat-label">Ready</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon" style="color: var(--warning);">📋</div>
+                    <div class="stat-value" id="stat-pending">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon">⏱</div>
+                    <div class="stat-value" id="current-time">--:--</div>
+                    <div class="stat-label">Current Time</div>
+                </div>
+            </div>
+
+            <div class="row row-2" style="margin-top: 2rem;">
+                <div class="card">
+                    <h3 class="card-title">Recent Orders</h3>
+                    <div id="recent-orders" style="max-height: 400px; overflow-y: auto;"></div>
+                </div>
+                <div class="card">
+                    <h3 class="card-title">Quick Stats</h3>
+                    <ul id="quick-stats" style="list-style: none;"></ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="orders-view" class="view hidden">
+            <div class="section-header">
+                <h2 class="section-title">Order Management</h2>
+                <button class="btn btn-primary btn-sm" onclick="createTestOrder()" title="Create test order for demo">+ Create Test Order</button>
+            </div>
+
+            <div class="row row-3" style="margin-bottom: 2rem;">
+                <div class="card stat-card">
+                    <h4 style="margin: 0;">📋 Pending</h4>
+                    <div class="stat-value" id="count-pending">0</div>
+                    <button class="btn btn-secondary btn-sm" onclick="filterOrders('pending')">View</button>
+                </div>
+                <div class="card stat-card">
+                    <h4 style="margin: 0;">🔥 Preparing</h4>
+                    <div class="stat-value" id="count-preparing">0</div>
+                    <button class="btn btn-secondary btn-sm" onclick="filterOrders('preparing')">View</button>
+                </div>
+                <div class="card stat-card">
+                    <h4 style="margin: 0;">✅ Ready</h4>
+                    <div class="stat-value" id="count-ready">0</div>
+                    <button class="btn btn-secondary btn-sm" onclick="filterOrders('ready')">View</button>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 1rem;">Orders List</h3>
+            <div id="orders-list"></div>
+        </div>
+    </div>
+
+    <div id="orderActionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Order Action</h2>
+                <button class="modal-close" onclick="closeModal('orderActionModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="order-action-content"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="confirmOrderAction()">Confirm</button>
+                <button class="btn btn-secondary" onclick="closeModal('orderActionModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="staffQuickHelpModal" class="modal">
+        <div class="modal-content compact-surface">
+            <div class="modal-header">
+                <h2>Kitchen Quick Info</h2>
+                <button class="modal-close" onclick="closeModal('staffQuickHelpModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1">Keep the order board focused and use icon tools for extra context.</p>
+                <p class="mb-2">This compact mode reduces scanning time during prep rushes.</p>
+                <button class="btn btn-primary btn-sm" onclick="closeModal('staffQuickHelpModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/staff-dashboard.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('active');
+            document.querySelector('.navbar-toggle').classList.toggle('active');
+        }
+        
+        function closeMobileMenu() {
+            document.getElementById('mobileMenu').classList.remove('active');
+            document.querySelector('.navbar-toggle').classList.remove('active');
+        }
+
+        function setActiveStaffNav(buttonElement) {
+            document.querySelectorAll('.compact-nav-btn').forEach(btn => btn.classList.remove('is-active'));
+            buttonElement.classList.add('is-active');
+        }
+
+        function showStaffQuickHelp() {
+            document.getElementById('staffQuickHelpModal').classList.add('active');
+        }
+
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+</body>
+
+</html>
